@@ -1,18 +1,32 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import axios from "axios";
 import { useApplicants, useStatistics } from "../hooks/useApplicants";
 import { useAuth } from "../context/AuthContext";
 import { FiSearch, FiLogOut, FiUsers, FiClock, FiCheckCircle, FiXCircle, FiStar } from "react-icons/fi";
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://infnova-intern.vercel.app/api";
+
+const getAuthHeaders = () => {
+  const token = localStorage.getItem("token");
+  return {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  };
+};
+
 export const Dashboard: React.FC = () => {
   const { logout } = useAuth();
+  const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [sortBy, setSortBy] = useState("fullName");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
 
-  const { data: stats } = useStatistics();
+  const { data: summaryStats } = useStatistics();
   const { data: applicantResponse, isLoading, isError, refetch } = useApplicants({
     page,
     limit: 10,
@@ -22,25 +36,14 @@ export const Dashboard: React.FC = () => {
     sortOrder: sortOrder,
   });
 
-  const { data: allApplicantsResponse } = useApplicants({
-    limit: 100, 
-  });
-
   const applicants = applicantResponse?.data || [];
-  const meta = applicantResponse?.meta || { page: 1, limit: 10, total: 52, totalPages: 6 };
-  const allRecords = allApplicantsResponse?.data || [];
+  const meta = applicantResponse?.meta || { page: 1, limit: 10, total: 0, totalPages: 1 };
 
-  const computedTotal = allRecords.length > 0 ? allRecords.length : (meta.total ?? 52);
-  const computedPending = allRecords.length > 0 ? allRecords.filter((a: any) => a.status === 'pending').length : 0;
-  const computedShortlisted = allRecords.length > 0 ? allRecords.filter((a: any) => a.status === 'shortlisted').length : 0;
-  const computedAccepted = allRecords.length > 0 ? allRecords.filter((a: any) => a.status === 'accepted').length : 0;
-  const computedRejected = allRecords.length > 0 ? allRecords.filter((a: any) => a.status === 'rejected').length : 0;
-
-  const totalCount = stats?.total ?? computedTotal;
-  const pendingCount = stats?.pending ?? computedPending;
-  const shortlistedCount = stats?.shortlisted ?? computedShortlisted;
-  const acceptedCount = stats?.accepted ?? computedAccepted;
-  const rejectedCount = stats?.rejected ?? computedRejected;
+  const totalCount = summaryStats?.totalApplicants ?? meta.total;
+  const pendingCount = summaryStats?.byStatus?.pending ?? 0;
+  const shortlistedCount = summaryStats?.byStatus?.shortlisted ?? 0;
+  const acceptedCount = summaryStats?.byStatus?.accepted ?? 0;
+  const rejectedCount = summaryStats?.byStatus?.rejected ?? 0;
 
   return (
     <div style={dashStyles.container}>
@@ -175,7 +178,21 @@ export const Dashboard: React.FC = () => {
                       </span>
                     </td>
                     <td style={{ ...dashStyles.td, textAlign: "right" }}>
-                      <Link to={`/dashboard/applicant/${applicant.id}`} style={dashStyles.viewLink}>View</Link>
+                      <Link 
+                        to={`/dashboard/applicant/${applicant.id}`} 
+                        onMouseEnter={() => {
+                          queryClient.prefetchQuery({
+                            queryKey: ["applicant", applicant.id],
+                            queryFn: async () => {
+                              const response = await axios.get(`${API_BASE_URL}/applicants/${applicant.id}`, getAuthHeaders());
+                              return response.data;
+                            },
+                          });
+                        }}
+                        style={dashStyles.viewLink}
+                      >
+                        View
+                      </Link>
                     </td>
                   </tr>
                 ))}

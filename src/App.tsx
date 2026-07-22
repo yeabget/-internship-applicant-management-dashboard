@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { Login } from "./pages/Login";
 import { Dashboard } from "./pages/Dashboard";
-import { ApplicantDetail } from "./pages/ApplicantDetails";
+import { ApplicantDetails } from "./pages/ApplicantDetails";
 
 const queryClient = new QueryClient();
 
@@ -29,7 +29,7 @@ export function AppRoutes() {
         path="/dashboard/applicant/:id"
         element={
           <ProtectedRoute>
-            <ApplicantDetail />
+            <ApplicantDetails />
           </ProtectedRoute>
         }
       />

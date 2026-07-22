@@ -1,51 +1,106 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import api from "../api/axios";
-import type { Applicant, ApplicantsResponse, Statistics, ApplicantQueryParams } from "../types/applicant";
+import axios from "axios";
 
-export const useApplicants = (params: ApplicantQueryParams) => {
-  return useQuery<ApplicantsResponse, Error>({
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://infnova-intern.vercel.app/api";
+
+const getAuthHeaders = () => {
+  const token = localStorage.getItem("token");
+  return {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  };
+};
+
+export interface Applicant {
+  id: string;
+  fullName: string;
+  email: string;
+  country: string;
+  track: string;
+  status: 'pending' | 'shortlisted' | 'accepted' | 'rejected';
+  university?: string;
+  applicationDate?: string;
+}
+
+interface ApplicantsResponse {
+  data: Applicant[];
+  meta: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export interface DashboardSummary {
+  totalApplicants: number;
+  byStatus: Record<string, number>;
+  byTrack: Record<string, number>;
+}
+
+export const useApplicants = (params?: {
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: string;
+  track?: string;
+  country?: string;
+  experienceLevel?: string;
+  sortBy?: string;
+  sortOrder?: "asc" | "desc";
+}) => {
+  return useQuery<ApplicantsResponse>({
     queryKey: ["applicants", params],
     queryFn: async () => {
-      const response = await api.get("/applicants", { params });
+      const response = await axios.get(`${API_BASE_URL}/applicants`, {
+        ...getAuthHeaders(),
+        params,
+      });
       return response.data;
     },
+    placeholderData: (previousData) => previousData,
   });
 };
 
-export const useApplicantDetails = (id: string) => {
-  return useQuery<Applicant, Error>({
+export const useApplicant = (id: string) => {
+  return useQuery<Applicant>({
     queryKey: ["applicant", id],
     queryFn: async () => {
-      const response = await api.get(`/applicants/${id}`);
+      const response = await axios.get(`${API_BASE_URL}/applicants/${id}`, getAuthHeaders());
       return response.data;
     },
     enabled: !!id,
   });
 };
 
+// Maps to the exact backend summary endpoint
+export const useStatistics = () => {
+  return useQuery<DashboardSummary>({
+    queryKey: ["dashboard-summary"],
+    queryFn: async () => {
+      const response = await axios.get(`${API_BASE_URL}/dashboard/summary`, getAuthHeaders());
+      return response.data;
+    },
+  });
+};
+
 export const useUpdateApplicantStatus = () => {
   const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: async ({ id, status }: { id: string; status: string }) => {
-      // Changed to match common API endpoints that accept status changes via a sub-route or PUT/PATCH
-      // Try changing this to api.put(...) or api.patch(`/applicants/${id}/status`, { status }) if it persists
-      const response = await api.patch(`/applicants/${id}/status`, { status });
+      const response = await axios.patch(
+        `${API_BASE_URL}/applicants/${id}/status`,
+        { status },
+        getAuthHeaders()
+      );
       return response.data;
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["applicants"] });
       queryClient.invalidateQueries({ queryKey: ["applicant", variables.id] });
-      queryClient.invalidateQueries({ queryKey: ["statistics"] });
-    },
-  });
-};
-
-export const useStatistics = () => {
-  return useQuery<Statistics, Error>({
-    queryKey: ["statistics"],
-    queryFn: async () => {
-      const response = await api.get("/statistics");
-      return response.data;
+      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
     },
   });
 };
