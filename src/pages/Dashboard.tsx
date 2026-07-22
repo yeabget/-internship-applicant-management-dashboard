@@ -13,8 +13,6 @@ export const Dashboard: React.FC = () => {
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
 
   const { data: stats } = useStatistics();
-
-  // 1. Fetch current page for the table display
   const { data: applicantResponse, isLoading, isError, refetch } = useApplicants({
     page,
     limit: 10,
@@ -24,7 +22,6 @@ export const Dashboard: React.FC = () => {
     sortOrder: sortOrder,
   });
 
-  // 2. Fetch all records (up to 100 to cover the 52 total) specifically to calculate global card counts
   const { data: allApplicantsResponse } = useApplicants({
     limit: 100, 
   });
@@ -33,14 +30,12 @@ export const Dashboard: React.FC = () => {
   const meta = applicantResponse?.meta || { page: 1, limit: 10, total: 52, totalPages: 6 };
   const allRecords = allApplicantsResponse?.data || [];
 
-  // 3. Compute accurate totals across ALL pages/records from the complete dataset
   const computedTotal = allRecords.length > 0 ? allRecords.length : (meta.total ?? 52);
   const computedPending = allRecords.length > 0 ? allRecords.filter((a: any) => a.status === 'pending').length : 0;
   const computedShortlisted = allRecords.length > 0 ? allRecords.filter((a: any) => a.status === 'shortlisted').length : 0;
   const computedAccepted = allRecords.length > 0 ? allRecords.filter((a: any) => a.status === 'accepted').length : 0;
   const computedRejected = allRecords.length > 0 ? allRecords.filter((a: any) => a.status === 'rejected').length : 0;
 
-  // Fallback to stats endpoint or computed values
   const totalCount = stats?.total ?? computedTotal;
   const pendingCount = stats?.pending ?? computedPending;
   const shortlistedCount = stats?.shortlisted ?? computedShortlisted;
@@ -55,12 +50,11 @@ export const Dashboard: React.FC = () => {
           <span style={dashStyles.brandTitle}>INFNOVA Command Center</span>
         </div>
         <button onClick={logout} style={dashStyles.logoutBtn}>
-          <FiLogOut size={16} /> Logout
+          <FiLogOut size={16} /> <span className="hide-mobile">Logout</span>
         </button>
       </header>
 
       <main style={dashStyles.mainContent}>
-        {/* Global Summary Cards Across All 6 Pages / 52 Total Records */}
         <div style={dashStyles.statsGrid}>
           <div style={dashStyles.statCard}>
             <div style={dashStyles.statHeader}>
@@ -199,7 +193,7 @@ export const Dashboard: React.FC = () => {
             >
               Previous
             </button>
-            <span style={dashStyles.pageIndicator}>Page {meta.page} of {meta.totalPages} (Total: 50)</span>
+            <span style={dashStyles.pageIndicator}>Page {meta.page} of {meta.totalPages} (Total: {meta.total})</span>
             <button
               onClick={() => setPage((prev) => Math.min(prev + 1, meta.totalPages))}
               disabled={meta.page === meta.totalPages}
@@ -216,36 +210,36 @@ export const Dashboard: React.FC = () => {
 
 const dashStyles = {
   container: { minHeight: "100vh", backgroundColor: "#020617", paddingBottom: "40px", color: "#f8fafc" },
-  navbar: { position: "sticky" as const, top: 0, zIndex: 20, display: "flex", alignItems: "center", justifyContent: "space-between", backgroundColor: "rgba(15, 23, 42, 0.8)", backdropFilter: "blur(12px)", borderBottom: "1px solid rgba(255, 255, 255, 0.08)", padding: "16px 32px" },
-  brandArea: { display: "flex", alignItems: "center", gap: "12px" },
-  brandLogo: { display: "flex", height: "36px", width: "36px", alignItems: "center", justifyContent: "center", borderRadius: "10px", background: "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)", fontWeight: 700, color: "#ffffff", fontSize: "14px" },
-  brandTitle: { fontSize: "16px", fontWeight: 700, color: "#ffffff", letterSpacing: "-0.02em" },
-  logoutBtn: { display: "flex", alignItems: "center", gap: "6px", borderRadius: "10px", backgroundColor: "rgba(244, 63, 94, 0.1)", border: "1px solid rgba(244, 63, 94, 0.2)", padding: "8px 14px", fontSize: "13px", fontWeight: 500, color: "#fb7185", cursor: "pointer" },
-  mainContent: { maxWidth: "1280px", margin: "0 auto", padding: "32px 24px" },
-  statsGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "16px", marginBottom: "32px" },
-  statCard: { backgroundColor: "rgba(15, 23, 42, 0.6)", border: "1px solid rgba(255, 255, 255, 0.06)", borderRadius: "20px", padding: "20px" },
-  statHeader: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "12px" },
-  statLabel: { fontSize: "13px", fontWeight: 500, color: "#94a3b8" },
-  statIconBox: { display: "flex", padding: "8px", borderRadius: "10px" },
-  statValue: { fontSize: "28px", fontWeight: 800, color: "#ffffff" },
-  filterRow: { display: "flex", flexDirection: "column" as const, gap: "16px", marginBottom: "24px", justifyContent: "space-between" },
-  searchContainer: { position: "relative" as const, flex: 1, maxWidth: "400px" },
+  navbar: { position: "sticky" as const, top: 0, zIndex: 20, display: "flex", alignItems: "center", justifyContent: "space-between", backgroundColor: "rgba(15, 23, 42, 0.8)", backdropFilter: "blur(12px)", borderBottom: "1px solid rgba(255, 255, 255, 0.08)", padding: "16px 20px" },
+  brandArea: { display: "flex", alignItems: "center", gap: "10px" },
+  brandLogo: { display: "flex", height: "32px", width: "32px", alignItems: "center", justifyContent: "center", borderRadius: "8px", background: "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)", fontWeight: 700, color: "#ffffff", fontSize: "13px" },
+  brandTitle: { fontSize: "15px", fontWeight: 700, color: "#ffffff", letterSpacing: "-0.02em" },
+  logoutBtn: { display: "flex", alignItems: "center", gap: "6px", borderRadius: "10px", backgroundColor: "rgba(244, 63, 94, 0.1)", border: "1px solid rgba(244, 63, 94, 0.2)", padding: "8px 12px", fontSize: "13px", fontWeight: 500, color: "#fb7185", cursor: "pointer" },
+  mainContent: { maxWidth: "1280px", margin: "0 auto", padding: "20px 16px" },
+  statsGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: "12px", marginBottom: "24px" },
+  statCard: { backgroundColor: "rgba(15, 23, 42, 0.6)", border: "1px solid rgba(255, 255, 255, 0.06)", borderRadius: "16px", padding: "16px" },
+  statHeader: { display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" },
+  statLabel: { fontSize: "12px", fontWeight: 500, color: "#94a3b8" },
+  statIconBox: { display: "flex", padding: "6px", borderRadius: "8px" },
+  statValue: { fontSize: "24px", fontWeight: 800, color: "#ffffff" },
+  filterRow: { display: "flex", flexWrap: "wrap" as const, gap: "12px", marginBottom: "20px", justifyContent: "space-between" },
+  searchContainer: { position: "relative" as const, flex: "1 1 240px" },
   searchIcon: { position: "absolute" as const, top: "50%", left: "12px", transform: "translateY(-50%)", color: "#64748b" },
-  searchInput: { width: "100%", borderRadius: "12px", backgroundColor: "rgba(15, 23, 42, 0.6)", border: "1px solid rgba(255, 255, 255, 0.08)", padding: "10px 12px 10px 38px", fontSize: "14px", color: "#ffffff", outline: "none" },
-  dropdownGroup: { display: "flex", gap: "12px" },
-  selectField: { borderRadius: "12px", backgroundColor: "rgba(15, 23, 42, 0.6)", border: "1px solid rgba(255, 255, 255, 0.08)", padding: "10px 14px", fontSize: "14px", color: "#cbd5e1", outline: "none" },
-  stateBox: { backgroundColor: "rgba(15, 23, 42, 0.6)", border: "1px solid rgba(255, 255, 255, 0.06)", borderRadius: "20px", padding: "60px", textAlign: "center" as const, color: "#94a3b8" },
+  searchInput: { width: "100%", borderRadius: "12px", backgroundColor: "rgba(15, 23, 42, 0.6)", border: "1px solid rgba(255, 255, 255, 0.08)", padding: "10px 12px 10px 38px", fontSize: "14px", color: "#ffffff", outline: "none", boxSizing: "border-box" as const },
+  dropdownGroup: { display: "flex", flexWrap: "wrap" as const, gap: "10px", flex: "1 1 auto" },
+  selectField: { flex: "1 1 130px", borderRadius: "12px", backgroundColor: "rgba(15, 23, 42, 0.6)", border: "1px solid rgba(255, 255, 255, 0.08)", padding: "10px 12px", fontSize: "14px", color: "#cbd5e1", outline: "none" },
+  stateBox: { backgroundColor: "rgba(15, 23, 42, 0.6)", border: "1px solid rgba(255, 255, 255, 0.06)", borderRadius: "16px", padding: "40px 20px", textAlign: "center" as const, color: "#94a3b8" },
   retryBtn: { marginTop: "12px", borderRadius: "8px", backgroundColor: "#e11d48", border: "none", padding: "8px 16px", fontSize: "12px", fontWeight: 600, color: "#ffffff", cursor: "pointer" },
-  tableWrapper: { backgroundColor: "rgba(15, 23, 42, 0.6)", border: "1px solid rgba(255, 255, 255, 0.06)", borderRadius: "20px", overflow: "hidden" },
-  table: { width: "100%", borderCollapse: "collapse" as const, textAlign: "left" as const },
+  tableWrapper: { backgroundColor: "rgba(15, 23, 42, 0.6)", border: "1px solid rgba(255, 255, 255, 0.06)", borderRadius: "16px", overflowX: "auto" as const },
+  table: { width: "100%", borderCollapse: "collapse" as const, textAlign: "left" as const, minWidth: "600px" },
   tableHeadRow: { backgroundColor: "rgba(2, 6, 23, 0.4)", borderBottom: "1px solid rgba(255, 255, 255, 0.06)" },
-  th: { padding: "16px 24px", fontSize: "11px", fontWeight: 700, textTransform: "uppercase" as const, letterSpacing: "0.05em", color: "#94a3b8" },
+  th: { padding: "14px 18px", fontSize: "11px", fontWeight: 700, textTransform: "uppercase" as const, letterSpacing: "0.05em", color: "#94a3b8" },
   tableBodyRow: { borderBottom: "1px solid rgba(255, 255, 255, 0.04)" },
-  td: { padding: "16px 24px", fontSize: "14px", color: "#94a3b8" },
+  td: { padding: "14px 18px", fontSize: "13px", color: "#94a3b8" },
   badge: { display: "inline-flex", padding: "4px 10px", borderRadius: "9999px", fontSize: "11px", fontWeight: 600, border: "1px solid" },
   trackBadge: { display: "inline-flex", padding: "2px 8px", borderRadius: "6px", fontSize: "11px", fontWeight: 500, backgroundColor: "rgba(255,255,255,0.05)", color: "#e2e8f0" },
   viewLink: { fontSize: "13px", fontWeight: 600, color: "#818cf8", textDecoration: "none" },
-  paginationRow: { marginTop: "24px", display: "flex", justifyContent: "center", gap: "12px", alignItems: "center" },
-  pageBtn: { backgroundColor: "rgba(15, 23, 42, 0.6)", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "10px", padding: "8px 16px", fontSize: "13px", color: "#cbd5e1", cursor: "pointer" },
-  pageIndicator: { fontSize: "13px", fontWeight: 500, color: "#94a3b8" }
+  paginationRow: { marginTop: "20px", display: "flex", flexWrap: "wrap" as const, justifyContent: "center", gap: "10px", alignItems: "center" },
+  pageBtn: { backgroundColor: "rgba(15, 23, 42, 0.6)", border: "1px solid rgba(255, 255, 255, 0.08)", borderRadius: "10px", padding: "8px 14px", fontSize: "13px", color: "#cbd5e1", cursor: "pointer" },
+  pageIndicator: { fontSize: "12px", fontWeight: 500, color: "#94a3b8", textAlign: "center" as const }
 };
