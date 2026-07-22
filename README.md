@@ -21,6 +21,47 @@ A modern, responsive internship applicant management dashboard built with **Reac
 -  Fully Responsive Design
 
 ---
+#  Live Demo
+
+You can access the deployed application here:
+
+**🔗 Live Demo:** [https://your-live-demo-url.netlify.app](https://internship-applicant-management-dashb.netlify.app/)
+
+> Replace the URL above with your actual deployed Netlify or Vercel link before submitting.
+
+---
+
+#  Demo Credentials
+
+Use the following administrator account to log in:
+
+**Email**
+
+```text
+admin@infnova.tech
+```
+
+**Password**
+
+```text
+InternChallenge2026!
+```
+
+---
+
+#  Repository
+
+**GitHub Repository**
+
+https://github.com/yeabget/-internship-applicant-management-dashboard
+
+---
+
+#  Deployment
+
+The application is deployed using **Netlify** and is configured for continuous deployment from the GitHub repository. Every push to the `master` branch automatically triggers a new production deployment.
+
+---
 
 #  Setup Instructions
 
