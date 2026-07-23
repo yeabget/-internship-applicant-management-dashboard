@@ -25,7 +25,7 @@ A modern, responsive internship applicant management dashboard built with **Reac
 
 You can access the deployed application here:
 
-**🔗 Live Demo:** [https://your-live-demo-url.netlify.app](https://internship-applicant-management-dashb.netlify.app/)
+**🔗 Live Demo:** [[https://your-live-demo-url.netlify.app](https://internship-applicant-management-dashb.netlify.app/)](https://intenship-applicant-mgt.netlify.app/)
 
 > Replace the URL above with your actual deployed Netlify or Vercel link before submitting.
 
